@@ -75,15 +75,6 @@ def init_db():
 
 init_db()
 
-# --- Auth Decorator ---
-def login_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if 'admin_logged_in' not in session:
-            return redirect(url_for('admin_login'))
-        return f(*args, **kwargs)
-    return decorated_function
-
 # --- Frontend Routes ---
 @app.route('/')
 @app.route('/index.html')
@@ -153,37 +144,22 @@ def get_settings():
 def admin_root():
     return redirect(url_for('admin_dashboard'))
 
-@app.route('/admin/login', methods=['GET', 'POST'])
-def admin_login():
-    error = None
-    if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
-        if username == ADMIN_USERNAME and check_password_hash(ADMIN_PASSWORD_HASH, password):
-            session['admin_logged_in'] = True
-            return redirect(url_for('admin_dashboard'))
-        else:
-            error = "بيانات الدخول غير صحيحة"
-    return render_template('admin/login.html', error=error)
-
-@app.route('/admin/logout')
-def admin_logout():
-    session.pop('admin_logged_in', None)
-    return redirect(url_for('admin_login'))
-
 @app.route('/admin/dashboard')
-@login_required
 def admin_dashboard():
-    with get_db() as conn:
-        products = conn.execute('SELECT * FROM products').fetchall()
-        orders = conn.execute('SELECT * FROM orders ORDER BY created_at DESC').fetchall()
-        settings = conn.execute('SELECT * FROM settings').fetchall()
-        settings_dict = {s['key']: s['value'] for s in settings}
-    return render_template('admin/dashboard.html', products=products, orders=orders, settings=settings_dict)
+    conn = get_db()
+    products = conn.execute("SELECT * FROM products").fetchall()
+    orders = conn.execute("SELECT * FROM orders ORDER BY created_at DESC").fetchall()
+    
+    settings = {}
+    rows = conn.execute("SELECT key, value FROM settings").fetchall()
+    for row in rows:
+        settings[row['key']] = row['value']
+        
+    conn.close()
+    return render_template('admin/dashboard.html', products=products, orders=orders, settings=settings)
 
 # --- Admin APIs ---
 @app.route('/api/admin/products', methods=['POST'])
-@login_required
 def add_product():
     data = request.form
     image_file = request.files.get('image')
@@ -209,7 +185,6 @@ def add_product():
     return redirect(url_for('admin_dashboard'))
 
 @app.route('/api/admin/products/<int:id>', methods=['POST'])
-@login_required
 def delete_product(id):
     with get_db() as conn:
         conn.execute('DELETE FROM products WHERE id = ?', (id,))
@@ -217,7 +192,6 @@ def delete_product(id):
     return redirect(url_for('admin_dashboard'))
 
 @app.route('/api/admin/orders/<int:id>/status', methods=['POST'])
-@login_required
 def update_order_status(id):
     status = request.form.get('status')
     with get_db() as conn:
@@ -226,7 +200,6 @@ def update_order_status(id):
     return redirect(url_for('admin_dashboard'))
 
 @app.route('/api/admin/settings', methods=['POST'])
-@login_required
 def update_settings():
     whatsapp = request.form.get('whatsapp')
     with get_db() as conn:
