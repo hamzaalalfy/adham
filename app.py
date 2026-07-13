@@ -160,7 +160,24 @@ def admin_root():
 @app.route('/admin/dashboard')
 def admin_dashboard():
     conn = get_db()
-    products = conn.execute("SELECT * FROM products").fetchall()
+    products_raw = conn.execute("SELECT * FROM products").fetchall()
+    
+    products = []
+    for p in products_raw:
+        p_dict = dict(p)
+        sizes_raw = p_dict['sizes']
+        sizes_list = []
+        if sizes_raw:
+            try:
+                if sizes_raw.strip().startswith('['):
+                    sizes_list = json.loads(sizes_raw)
+                else:
+                    sizes_list = [{"size": s.strip(), "price": p_dict['price']} for s in sizes_raw.split(',')]
+            except:
+                sizes_list = [{"size": "50ml", "price": p_dict['price']}]
+        p_dict['parsed_sizes'] = sizes_list
+        products.append(p_dict)
+        
     orders = conn.execute("SELECT * FROM orders ORDER BY created_at DESC").fetchall()
     
     settings = {}
@@ -222,6 +239,65 @@ def add_product():
             sizes_json, 5.0, data.get('description'),
             data.get('notes_top'), data.get('notes_heart'), data.get('notes_base')
         ))
+        conn.commit()
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/api/admin/products/<int:id>/edit', methods=['POST'])
+def edit_product(id):
+    data = request.form
+    image_file = request.files.get('image')
+    
+    sizes_input = request.form.getlist('sizes[]')
+    prices_input = request.form.getlist('prices[]')
+    sizes_data = []
+    min_price = 0
+    
+    if sizes_input and prices_input:
+        for i in range(len(sizes_input)):
+            size_name = sizes_input[i].strip()
+            if not size_name:
+                continue
+            try:
+                size_price = int(prices_input[i])
+            except:
+                size_price = 0
+            sizes_data.append({"size": size_name, "price": size_price})
+            if min_price == 0 or size_price < min_price:
+                min_price = size_price
+
+    if not sizes_data:
+        min_price = 0
+        sizes_data = [{"size": "50ml", "price": min_price}]
+        
+    sizes_json = json.dumps(sizes_data)
+
+    with get_db() as conn:
+        if image_file and image_file.filename != '':
+            filename = image_file.filename
+            filepath = os.path.join(app.static_folder, 'assets', 'images', filename)
+            image_file.save(filepath)
+            image_path = f"assets/images/{filename}"
+            conn.execute('''
+                UPDATE products 
+                SET name=?, category=?, price=?, old_price=?, image=?, sizes=?, description=?, notes_top=?, notes_heart=?, notes_base=?
+                WHERE id=?
+            ''', (
+                data.get('name'), data.get('category'), min_price,
+                data.get('old_price') or None, image_path, sizes_json,
+                data.get('description'), data.get('notes_top'), data.get('notes_heart'), data.get('notes_base'),
+                id
+            ))
+        else:
+            conn.execute('''
+                UPDATE products 
+                SET name=?, category=?, price=?, old_price=?, sizes=?, description=?, notes_top=?, notes_heart=?, notes_base=?
+                WHERE id=?
+            ''', (
+                data.get('name'), data.get('category'), min_price,
+                data.get('old_price') or None, sizes_json,
+                data.get('description'), data.get('notes_top'), data.get('notes_heart'), data.get('notes_base'),
+                id
+            ))
         conn.commit()
     return redirect(url_for('admin_dashboard'))
 

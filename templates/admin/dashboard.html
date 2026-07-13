@@ -67,12 +67,90 @@
                                             <td>{{ product.name }}</td>
                                             <td>{{ product.category }}</td>
                                             <td>{{ product.price }} ج.م</td>
-                                            <td>
+                                            <td class="d-flex gap-2">
+                                                <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#editProductModal{{ product.id }}"><i class="fas fa-edit"></i> تعديل</button>
                                                 <form action="/api/admin/products/{{ product.id }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من الحذف؟')">
                                                     <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> حذف</button>
                                                 </form>
                                             </td>
                                         </tr>
+
+                                        <!-- Edit Product Modal -->
+                                        <div class="modal fade" id="editProductModal{{ product.id }}" tabindex="-1">
+                                            <div class="modal-dialog modal-lg">
+                                                <div class="modal-content card-dark text-white">
+                                                    <div class="modal-header border-secondary">
+                                                        <h5 class="modal-title text-gold">تعديل المنتج: {{ product.name }}</h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <form action="/api/admin/products/{{ product.id }}/edit" method="POST" enctype="multipart/form-data">
+                                                        <div class="modal-body border-secondary">
+                                                            <div class="row">
+                                                                <div class="col-md-6 mb-3">
+                                                                    <label class="form-label">الاسم</label>
+                                                                    <input type="text" name="name" value="{{ product.name }}" class="form-control bg-dark text-white border-secondary" required>
+                                                                </div>
+                                                                <div class="col-md-6 mb-3">
+                                                                    <label class="form-label">الفئة</label>
+                                                                    <select name="category" class="form-select bg-dark text-white border-secondary" required>
+                                                                        <option value="عطور رجالية" {% if product.category == 'عطور رجالية' %}selected{% endif %}>عطور رجالية</option>
+                                                                        <option value="عطور نسائية" {% if product.category == 'عطور نسائية' %}selected{% endif %}>عطور نسائية</option>
+                                                                        <option value="عطور للجنسين" {% if product.category == 'عطور للجنسين' %}selected{% endif %}>عطور للجنسين</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="col-12 mb-3">
+                                                                    <label class="form-label text-gold">الأحجام والأسعار <small class="text-muted">(أضف حجم واحد على الأقل)</small></label>
+                                                                    <div id="edit-sizes-container-{{ product.id }}">
+                                                                        {% for size_obj in product.parsed_sizes %}
+                                                                        <div class="row mb-2 size-row">
+                                                                            <div class="col-6">
+                                                                                <input type="text" name="sizes[]" value="{{ size_obj.size }}" class="form-control bg-dark text-white border-secondary" required>
+                                                                            </div>
+                                                                            <div class="col-4">
+                                                                                <input type="number" name="prices[]" value="{{ size_obj.price }}" class="form-control bg-dark text-white border-secondary" required>
+                                                                            </div>
+                                                                            <div class="col-2">
+                                                                                <button type="button" class="btn btn-danger w-100 remove-size-btn"><i class="fas fa-times"></i></button>
+                                                                            </div>
+                                                                        </div>
+                                                                        {% endfor %}
+                                                                    </div>
+                                                                    <button type="button" class="btn btn-sm btn-outline-warning mt-2 add-edit-size-btn" data-target="edit-sizes-container-{{ product.id }}"><i class="fas fa-plus"></i> إضافة حجم آخر</button>
+                                                                </div>
+                                                                <div class="col-md-12 mb-3">
+                                                                    <label class="form-label">السعر القديم (اختياري)</label>
+                                                                    <input type="number" name="old_price" value="{{ product.old_price or '' }}" class="form-control bg-dark text-white border-secondary">
+                                                                </div>
+                                                                <div class="col-12 mb-3">
+                                                                    <label class="form-label">تغيير الصورة (اتركها فارغة للاحتفاظ بالصورة الحالية)</label>
+                                                                    <input type="file" name="image" class="form-control bg-dark text-white border-secondary" accept="image/*">
+                                                                </div>
+                                                                <div class="col-12 mb-3">
+                                                                    <label class="form-label">الوصف</label>
+                                                                    <textarea name="description" class="form-control bg-dark text-white border-secondary" rows="3">{{ product.description }}</textarea>
+                                                                </div>
+                                                                <div class="col-md-4 mb-3">
+                                                                    <label class="form-label">نوتة القمة</label>
+                                                                    <input type="text" name="notes_top" value="{{ product.notes_top }}" class="form-control bg-dark text-white border-secondary">
+                                                                </div>
+                                                                <div class="col-md-4 mb-3">
+                                                                    <label class="form-label">نوتة القلب</label>
+                                                                    <input type="text" name="notes_heart" value="{{ product.notes_heart }}" class="form-control bg-dark text-white border-secondary">
+                                                                </div>
+                                                                <div class="col-md-4 mb-3">
+                                                                    <label class="form-label">نوتة القاعدة</label>
+                                                                    <input type="text" name="notes_base" value="{{ product.notes_base }}" class="form-control bg-dark text-white border-secondary">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer border-secondary">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                                            <button type="submit" class="btn btn-gold">حفظ التعديلات</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -265,6 +343,46 @@
                     }
                 });
             }
+
+            // Logic for edit modals size addition
+            document.querySelectorAll('.add-edit-size-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const targetId = e.target.closest('button').getAttribute('data-target');
+                    const container = document.getElementById(targetId);
+                    if (container) {
+                        const row = document.createElement('div');
+                        row.className = 'row mb-2 size-row';
+                        row.innerHTML = `
+                            <div class="col-6">
+                                <input type="text" name="sizes[]" class="form-control bg-dark text-white border-secondary" placeholder="الحجم (مثال: 100ml)" required>
+                            </div>
+                            <div class="col-4">
+                                <input type="number" name="prices[]" class="form-control bg-dark text-white border-secondary" placeholder="السعر" required>
+                            </div>
+                            <div class="col-2">
+                                <button type="button" class="btn btn-danger w-100 remove-size-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                        `;
+                        container.appendChild(row);
+                    }
+                });
+            });
+
+            // Logic for edit modals size removal
+            document.body.addEventListener('click', (e) => {
+                if (e.target.closest('.remove-size-btn')) {
+                    const row = e.target.closest('.size-row');
+                    const container = row.parentElement;
+                    // Only apply if it's inside an edit modal (has id starting with edit-sizes-container-)
+                    if (container.id && container.id.startsWith('edit-sizes-container-')) {
+                        if (container.children.length > 1) {
+                            row.remove();
+                        } else {
+                            alert('يجب أن يحتوي العطر على حجم واحد على الأقل.');
+                        }
+                    }
+                }
+            });
         });
     </script>
 </body>
