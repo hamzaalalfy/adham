@@ -175,12 +175,25 @@
                                     <option value="عطور للجنسين">عطور للجنسين</option>
                                 </select>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">السعر (ج.م)</label>
-                                <input type="number" name="price" class="form-control bg-dark text-white border-secondary" required>
+                            <div class="col-12 mb-3">
+                                <label class="form-label text-gold">الأحجام والأسعار <small class="text-muted">(أضف حجم واحد على الأقل)</small></label>
+                                <div id="sizes-container">
+                                    <div class="row mb-2 size-row">
+                                        <div class="col-6">
+                                            <input type="text" name="sizes[]" class="form-control bg-dark text-white border-secondary" placeholder="الحجم (مثال: 50ml)" required>
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="number" name="prices[]" class="form-control bg-dark text-white border-secondary" placeholder="السعر" required>
+                                        </div>
+                                        <div class="col-2">
+                                            <button type="button" class="btn btn-danger w-100 remove-size-btn"><i class="fas fa-times"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-warning mt-2" id="add-size-btn"><i class="fas fa-plus"></i> إضافة حجم آخر</button>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">السعر القديم (اختياري)</label>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">السعر القديم (اختياري - سيظهر مشطوباً)</label>
                                 <input type="number" name="old_price" class="form-control bg-dark text-white border-secondary">
                             </div>
                             <div class="col-12 mb-3">
@@ -216,5 +229,43 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sizesContainer = document.getElementById('sizes-container');
+            const addSizeBtn = document.getElementById('add-size-btn');
+
+            if (addSizeBtn) {
+                addSizeBtn.addEventListener('click', () => {
+                    const row = document.createElement('div');
+                    row.className = 'row mb-2 size-row';
+                    row.innerHTML = `
+                        <div class="col-6">
+                            <input type="text" name="sizes[]" class="form-control bg-dark text-white border-secondary" placeholder="الحجم (مثال: 100ml)" required>
+                        </div>
+                        <div class="col-4">
+                            <input type="number" name="prices[]" class="form-control bg-dark text-white border-secondary" placeholder="السعر" required>
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-danger w-100 remove-size-btn"><i class="fas fa-times"></i></button>
+                        </div>
+                    `;
+                    sizesContainer.appendChild(row);
+                });
+            }
+
+            if (sizesContainer) {
+                sizesContainer.addEventListener('click', (e) => {
+                    if (e.target.closest('.remove-size-btn')) {
+                        const row = e.target.closest('.size-row');
+                        if (sizesContainer.children.length > 1) {
+                            row.remove();
+                        } else {
+                            alert('يجب أن يحتوي العطر على حجم واحد على الأقل.');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 </html>

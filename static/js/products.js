@@ -66,6 +66,7 @@ function renderProductCard(product) {
                 </div>
                 <div class="product-price">
                     ${product.oldPrice ? `<span class="price-old">${product.oldPrice} ج.م</span>` : ''}
+                    ${(product.sizes && product.sizes.length > 1) ? '<span style="font-size: 0.8rem; color: #aaa;">يبدأ من</span> ' : ''}
                     ${product.price} ج.م
                 </div>
             </div>

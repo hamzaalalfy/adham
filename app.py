@@ -95,15 +95,28 @@ def get_products():
         products = conn.execute('SELECT * FROM products').fetchall()
         result = []
         for p in products:
+            # Parse dynamic sizes
+            sizes_raw = p['sizes']
+            sizes_list = []
+            if sizes_raw:
+                try:
+                    if sizes_raw.strip().startswith('['):
+                        sizes_list = json.loads(sizes_raw)
+                    else:
+                        old_sizes = sizes_raw.split(',')
+                        sizes_list = [{"size": s.strip(), "price": p['price']} for s in old_sizes]
+                except:
+                    sizes_list = [{"size": "50ml", "price": p['price']}]
+            
             result.append({
                 'id': p['id'],
                 'name': p['name'],
                 'category': p['category'],
-                'price': p['price'],
+                'price': p['price'], # base price
                 'oldPrice': p['old_price'],
                 'image': p['image'],
                 'badges': p['badges'].split(',') if p['badges'] else [],
-                'sizes': p['sizes'].split(',') if p['sizes'] else [],
+                'sizes': sizes_list,
                 'rating': p['rating'],
                 'description': p['description'],
                 'notes': {
@@ -171,14 +184,42 @@ def add_product():
         image_file.save(filepath)
         image_path = f"assets/images/{filename}"
 
+    # Handle dynamic sizes and prices
+    sizes_input = request.form.getlist('sizes[]')
+    prices_input = request.form.getlist('prices[]')
+    sizes_data = []
+    min_price = 0
+    
+    if sizes_input and prices_input:
+        for i in range(len(sizes_input)):
+            size_name = sizes_input[i].strip()
+            if not size_name:
+                continue
+            try:
+                size_price = int(prices_input[i])
+            except:
+                size_price = 0
+            sizes_data.append({"size": size_name, "price": size_price})
+            if min_price == 0 or size_price < min_price:
+                min_price = size_price
+
+    if not sizes_data:
+        try:
+            min_price = int(data.get('price', 0))
+        except:
+            min_price = 0
+        sizes_data = [{"size": "50ml", "price": min_price}, {"size": "100ml", "price": min_price}]
+        
+    sizes_json = json.dumps(sizes_data)
+
     with get_db() as conn:
         conn.execute('''
             INSERT INTO products (name, category, price, old_price, image, badges, sizes, rating, description, notes_top, notes_heart, notes_base)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ''', (
-            data.get('name'), data.get('category'), data.get('price'),
+            data.get('name'), data.get('category'), min_price,
             data.get('old_price') or None, image_path, data.get('badges', ''),
-            data.get('sizes', '50ml,100ml'), 5.0, data.get('description'),
+            sizes_json, 5.0, data.get('description'),
             data.get('notes_top'), data.get('notes_heart'), data.get('notes_base')
         ))
         conn.commit()

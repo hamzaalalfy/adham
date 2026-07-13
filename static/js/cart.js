@@ -13,20 +13,33 @@ function saveWishlist() {
     updateWishlistCount();
 }
 
-function addToCart(productId, quantity = 1, size = '50ml') {
+function addToCart(productId, quantity = 1, size = null) {
     const product = products.find(p => p.id === parseInt(productId));
     if (!product) return;
+    
+    let selectedSize = size;
+    let price = product.price;
 
-    const existingItem = cart.find(item => item.id === product.id && item.size === size);
+    if (product.sizes && product.sizes.length > 0) {
+        if (!selectedSize) {
+            selectedSize = product.sizes[0].size;
+        }
+        const sizeObj = product.sizes.find(s => s.size === selectedSize);
+        if (sizeObj) {
+            price = sizeObj.price;
+        }
+    }
+
+    const existingItem = cart.find(item => item.id === product.id && item.size === selectedSize);
     if (existingItem) {
         existingItem.quantity += quantity;
     } else {
         cart.push({
             id: product.id,
             name: product.name,
-            price: product.price,
+            price: price,
             image: product.image,
-            size: size,
+            size: selectedSize,
             quantity: quantity
         });
     }

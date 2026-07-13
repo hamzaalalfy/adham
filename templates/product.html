@@ -63,11 +63,11 @@
 
             // Render Product Details
             let sizesHtml = '';
-            product.sizes.forEach((size, index) => {
+            product.sizes.forEach((sizeObj, index) => {
                 sizesHtml += `
                     <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="productSize" id="size-${size}" value="${size}" ${index === 0 ? 'checked' : ''}>
-                        <label class="form-check-label" for="size-${size}">${size}</label>
+                        <input class="form-check-input size-radio" type="radio" name="productSize" id="size-${index}" value="${sizeObj.size}" data-price="${sizeObj.price}" ${index === 0 ? 'checked' : ''}>
+                        <label class="form-check-label" for="size-${index}">${sizeObj.size}</label>
                     </div>
                 `;
             });
@@ -98,7 +98,7 @@
                         ${renderStars(product.rating)}
                     </div>
                     <div class="mb-4">
-                        <span class="fs-2 fw-bold text-white">${product.price} ج.م</span>
+                        <span class="fs-2 fw-bold text-white" id="main-product-price">${product.sizes.length > 0 ? product.sizes[0].price : product.price} ج.م</span>
                         ${product.oldPrice ? `<span class="fs-5 text-muted text-decoration-line-through ms-2">${product.oldPrice} ج.م</span>` : ''}
                     </div>
                     
@@ -146,6 +146,16 @@
                 const qty = parseInt(qtyInput.value);
                 const selectedSize = document.querySelector('input[name="productSize"]:checked').value;
                 addToCart(product.id, qty, selectedSize);
+            });
+
+            // Update price when size changes
+            const sizeRadios = document.querySelectorAll('.size-radio');
+            const mainPriceEl = document.getElementById('main-product-price');
+            sizeRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const newPrice = e.target.getAttribute('data-price');
+                    mainPriceEl.textContent = `${newPrice} ج.م`;
+                });
             });
 
             // Render Related
