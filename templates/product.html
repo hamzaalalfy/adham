@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج | رُوَاء للعطور</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Placeholder for Navbar -->
+    <div id="navbar-placeholder"></div>
+
+    <section class="py-5" style="margin-top: 76px;">
+        <div class="container">
+            <div id="product-details-container" class="row">
+                <!-- Content will be injected here via JS -->
+            </div>
+            
+            <div class="row mt-5 pt-5 border-top border-secondary border-opacity-25">
+                <div class="col-12">
+                    <h3 class="text-primary-gold mb-4 text-center">عطور قد تعجبك</h3>
+                    <div class="row" id="related-products">
+                        <!-- Related products injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Placeholder for Footer -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('productsLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            const product = products.find(p => p.id === parseInt(productId));
+
+            if (!product) {
+                document.getElementById('product-details-container').innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <h2 class="text-white">المنتج غير موجود</h2>
+                        <a href="shop.html" class="btn btn-gold mt-3">العودة للمتجر</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Update Page Title
+            document.title = `${product.name} | رُوَاء للعطور`;
+
+            // Render Product Details
+            let sizesHtml = '';
+            product.sizes.forEach((size, index) => {
+                sizesHtml += `
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="productSize" id="size-${size}" value="${size}" ${index === 0 ? 'checked' : ''}>
+                        <label class="form-check-label" for="size-${size}">${size}</label>
+                    </div>
+                `;
+            });
+
+            const html = `
+                <div class="col-lg-5 mb-4 mb-lg-0">
+                    <div class="glass-panel p-2">
+                        <div class="position-relative">
+                            <div class="product-badges" style="z-index: 10;">
+                                ${getBadgesHtml(product.badges)}
+                            </div>
+                            <img src="/${product.image}" alt="${product.name}" class="img-fluid rounded" style="width: 100%; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="index.html" class="text-muted text-decoration-none">الرئيسية</a></li>
+                            <li class="breadcrumb-item"><a href="shop.html" class="text-muted text-decoration-none">المتجر</a></li>
+                            <li class="breadcrumb-item active text-white" aria-current="page">${product.name}</li>
+                        </ol>
+                    </nav>
+                    
+                    <h1 class="text-primary-gold mb-2">${product.name}</h1>
+                    <p class="text-muted mb-3">${product.category}</p>
+                    <div class="stars mb-3 fs-5">
+                        ${renderStars(product.rating)}
+                    </div>
+                    <div class="mb-4">
+                        <span class="fs-2 fw-bold text-white">${product.price} ج.م</span>
+                        ${product.oldPrice ? `<span class="fs-5 text-muted text-decoration-line-through ms-2">${product.oldPrice} ج.م</span>` : ''}
+                    </div>
+                    
+                    <p class="lead text-white mb-4">${product.description}</p>
+                    
+                    <div class="glass-panel p-4 mb-4">
+                        <h4 class="text-primary-gold mb-3">مكونات العطر (النوتات)</h4>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2"><strong class="text-white">القمة:</strong> <span class="text-muted">${product.notes.top}</span></li>
+                            <li class="mb-2"><strong class="text-white">القلب:</strong> <span class="text-muted">${product.notes.heart}</span></li>
+                            <li><strong class="text-white">القاعدة:</strong> <span class="text-muted">${product.notes.base}</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="text-white mb-3">الحجم المتوفر:</h5>
+                        ${sizesHtml}
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="input-group" style="width: 130px;">
+                            <button class="btn btn-outline-secondary text-white border-secondary qty-btn" type="button" id="btn-minus">-</button>
+                            <input type="text" class="form-control text-center bg-transparent text-white border-secondary" id="qty-input" value="1" readonly>
+                            <button class="btn btn-outline-secondary text-white border-secondary qty-btn" type="button" id="btn-plus">+</button>
+                        </div>
+                        <button class="btn btn-gold flex-grow-1" id="btn-add-to-cart">إضافة إلى السلة <i class="fas fa-cart-plus ms-2"></i></button>
+                        <button class="btn btn-icon add-to-wishlist-btn" data-id="${product.id}" title="إضافة للمفضلة"><i class="fas fa-heart"></i></button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('product-details-container').innerHTML = html;
+
+            // Qty Logic
+            const qtyInput = document.getElementById('qty-input');
+            document.getElementById('btn-minus').addEventListener('click', () => {
+                let val = parseInt(qtyInput.value);
+                if (val > 1) qtyInput.value = val - 1;
+            });
+            document.getElementById('btn-plus').addEventListener('click', () => {
+                qtyInput.value = parseInt(qtyInput.value) + 1;
+            });
+
+            // Add to Cart from Detail Page
+            document.getElementById('btn-add-to-cart').addEventListener('click', () => {
+                const qty = parseInt(qtyInput.value);
+                const selectedSize = document.querySelector('input[name="productSize"]:checked').value;
+                addToCart(product.id, qty, selectedSize);
+            });
+
+            // Render Related
+            const relatedContainer = document.getElementById('related-products');
+            const related = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
+            // If not enough in category, just pick random
+            const finalRelated = related.length > 0 ? related : products.filter(p => p.id !== product.id).slice(0,4);
+            
+            let relHtml = '';
+            finalRelated.forEach(p => {
+                relHtml += renderProductCard(p);
+            });
+            relatedContainer.innerHTML = relHtml;
+        });
+    </script>
+</body>
+</html>

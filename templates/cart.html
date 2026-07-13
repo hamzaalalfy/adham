@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عربة التسوق | رُوَاء للعطور</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Placeholder for Navbar -->
+    <div id="navbar-placeholder"></div>
+
+    <section class="py-5" style="margin-top: 76px;">
+        <div class="container">
+            <h2 class="text-primary-gold mb-4">عربة التسوق</h2>
+            
+            <div class="row">
+                <div class="col-lg-8 mb-4">
+                    <div class="glass-panel p-4" id="cart-items-container">
+                        <!-- Cart items injected here -->
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="glass-panel p-4 sticky-top" style="top: 100px;">
+                        <h4 class="text-primary-gold mb-4">ملخص الطلب</h4>
+                        <div class="d-flex justify-content-between mb-3 text-white">
+                            <span>المجموع الفرعي:</span>
+                            <span id="cart-subtotal">0 ج.م</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-white">
+                            <span>الشحن:</span>
+                            <span class="text-muted">يُحسب عند الدفع</span>
+                        </div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between mb-4 text-primary-gold fs-4 fw-bold">
+                            <span>الإجمالي:</span>
+                            <span id="cart-total">0 ج.م</span>
+                        </div>
+                        <a href="checkout.html" class="btn btn-gold w-100 mb-3" id="btn-checkout">المتابعة للدفع</a>
+                        <a href="shop.html" class="btn btn-outline-gold w-100">متابعة التسوق</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Placeholder for Footer -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('cart-items-container');
+            
+            function renderCartPage() {
+                if (cart.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                            <h4 class="text-white mb-4">عربة التسوق فارغة</h4>
+                            <a href="shop.html" class="btn btn-gold">تسوق الآن</a>
+                        </div>
+                    `;
+                    document.getElementById('btn-checkout').classList.add('disabled');
+                    updateTotals();
+                    return;
+                }
+
+                document.getElementById('btn-checkout').classList.remove('disabled');
+
+                let html = '<div class="table-responsive"><table class="table table-dark table-hover align-middle bg-transparent text-white"><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>الإجمالي</th><th></th></tr></thead><tbody>';
+                
+                cart.forEach((item, index) => {
+                    html += `
+                        <tr class="border-bottom border-secondary">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="${item.image}" alt="${item.name}" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                    <div>
+                                        <a href="product.html?id=${item.id}" class="text-white text-decoration-none d-block">${item.name}</a>
+                                        <small class="text-muted">الحجم: ${item.size}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>${item.price} ج.م</td>
+                            <td>
+                                <div class="input-group input-group-sm" style="width: 100px;">
+                                    <button class="btn btn-outline-secondary text-white btn-qty-minus" data-id="${item.id}" data-size="${item.size}">-</button>
+                                    <input type="text" class="form-control text-center bg-transparent text-white border-secondary" value="${item.quantity}" readonly>
+                                    <button class="btn btn-outline-secondary text-white btn-qty-plus" data-id="${item.id}" data-size="${item.size}">+</button>
+                                </div>
+                            </td>
+                            <td>${item.price * item.quantity} ج.م</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger btn-remove" data-id="${item.id}" data-size="${item.size}"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+                updateTotals();
+
+                // Attach listeners
+                document.querySelectorAll('.btn-qty-minus').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.dataset.id);
+                        const size = e.currentTarget.dataset.size;
+                        const item = cart.find(i => i.id === id && i.size === size);
+                        if(item.quantity > 1) {
+                            updateCartQuantity(id, size, item.quantity - 1);
+                            renderCartPage();
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.btn-qty-plus').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.dataset.id);
+                        const size = e.currentTarget.dataset.size;
+                        const item = cart.find(i => i.id === id && i.size === size);
+                        updateCartQuantity(id, size, item.quantity + 1);
+                        renderCartPage();
+                    });
+                });
+
+                document.querySelectorAll('.btn-remove').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.dataset.id);
+                        const size = e.currentTarget.dataset.size;
+                        removeFromCart(id, size);
+                        renderCartPage();
+                    });
+                });
+            }
+
+            function updateTotals() {
+                const total = getCartTotal();
+                document.getElementById('cart-subtotal').textContent = total + ' ج.م';
+                document.getElementById('cart-total').textContent = total + ' ج.م';
+            }
+
+            renderCartPage();
+        });
+    </script>
+</body>
+</html>

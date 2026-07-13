@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | رُوَاء للعطور</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #0a0a0a; color: #fff; font-family: Arial, sans-serif; }
+        .sidebar { background: #1a1a1a; min-height: 100vh; padding: 20px; border-left: 1px solid rgba(212, 175, 55, 0.3); }
+        .text-gold { color: #D4AF37; }
+        .btn-gold { background: linear-gradient(45deg, #D4AF37, #C5A059); color: #000; font-weight: bold; border: none; }
+        .card-dark { background: #1a1a1a; border: 1px solid rgba(255,255,255,0.1); }
+        .nav-link { color: #ccc; }
+        .nav-link.active, .nav-link:hover { color: #D4AF37; }
+        .table-dark { background-color: transparent; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 sidebar d-md-block">
+                <h3 class="text-gold mb-4 text-center">رُوَاء Dashboard</h3>
+                <ul class="nav flex-column gap-2">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#products" data-bs-toggle="tab"><i class="fas fa-box me-2"></i> المنتجات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#orders" data-bs-toggle="tab"><i class="fas fa-shopping-cart me-2"></i> الطلبات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#settings" data-bs-toggle="tab"><i class="fas fa-cog me-2"></i> الإعدادات</a>
+                    </li>
+                    <li class="nav-item mt-5">
+                        <a class="nav-link text-danger" href="/admin/logout"><i class="fas fa-sign-out-alt me-2"></i> تسجيل الخروج</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 col-lg-10 px-md-4 py-4 tab-content">
+                
+                <!-- Products Tab -->
+                <div class="tab-pane fade show active" id="products">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="text-gold">إدارة المنتجات</h2>
+                        <button class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#addProductModal"><i class="fas fa-plus"></i> إضافة عطر جديد</button>
+                    </div>
+                    <div class="card card-dark">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>الصورة</th>
+                                            <th>الاسم</th>
+                                            <th>الفئة</th>
+                                            <th>السعر</th>
+                                            <th>الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for product in products %}
+                                        <tr>
+                                            <td><img src="/{{ product.image }}" width="50" class="rounded"></td>
+                                            <td>{{ product.name }}</td>
+                                            <td>{{ product.category }}</td>
+                                            <td>{{ product.price }} ج.م</td>
+                                            <td>
+                                                <form action="/api/admin/products/{{ product.id }}" method="POST" class="d-inline" onsubmit="return confirm('هل أنت متأكد من الحذف؟')">
+                                                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> حذف</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orders Tab -->
+                <div class="tab-pane fade" id="orders">
+                    <h2 class="text-gold mb-4">إدارة الطلبات</h2>
+                    <div class="card card-dark">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>رقم الطلب</th>
+                                            <th>العميل</th>
+                                            <th>الهاتف</th>
+                                            <th>الإجمالي</th>
+                                            <th>التاريخ</th>
+                                            <th>الحالة</th>
+                                            <th>تحديث الحالة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order in orders %}
+                                        <tr>
+                                            <td>#{{ order.id }}</td>
+                                            <td>{{ order.customer_name }}<br><small class="text-muted">{{ order.governorate }}, {{ order.address }}</small></td>
+                                            <td>{{ order.customer_phone }}</td>
+                                            <td>{{ order.total }} ج.م</td>
+                                            <td>{{ order.created_at.split(' ')[0] }}</td>
+                                            <td>
+                                                {% if order.status == 'pending' %}<span class="badge bg-warning text-dark">قيد الانتظار</span>
+                                                {% elif order.status == 'shipped' %}<span class="badge bg-info text-dark">تم الشحن</span>
+                                                {% elif order.status == 'delivered' %}<span class="badge bg-success">تم التوصيل</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <form action="/api/admin/orders/{{ order.id }}/status" method="POST" class="d-flex gap-2">
+                                                    <select name="status" class="form-select form-select-sm bg-dark text-white border-secondary">
+                                                        <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>قيد الانتظار</option>
+                                                        <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>تم الشحن</option>
+                                                        <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>تم التوصيل</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-sm btn-gold">حفظ</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div class="tab-pane fade" id="settings">
+                    <h2 class="text-gold mb-4">إعدادات الموقع</h2>
+                    <div class="card card-dark">
+                        <div class="card-body">
+                            <form action="/api/admin/settings" method="POST">
+                                <div class="mb-4">
+                                    <label class="form-label">رقم الواتساب للتواصل (مع كود الدولة)</label>
+                                    <input type="text" name="whatsapp" value="{{ settings.get('whatsapp', '201234567890') }}" class="form-control bg-dark text-white border-secondary">
+                                </div>
+                                <button type="submit" class="btn btn-gold">حفظ الإعدادات</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content card-dark text-white">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-gold">إضافة عطر جديد</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/api/admin/products" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body border-secondary">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الاسم</label>
+                                <input type="text" name="name" class="form-control bg-dark text-white border-secondary" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الفئة</label>
+                                <select name="category" class="form-select bg-dark text-white border-secondary" required>
+                                    <option value="عطور رجالية">عطور رجالية</option>
+                                    <option value="عطور نسائية">عطور نسائية</option>
+                                    <option value="عطور للجنسين">عطور للجنسين</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">السعر (ج.م)</label>
+                                <input type="number" name="price" class="form-control bg-dark text-white border-secondary" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">السعر القديم (اختياري)</label>
+                                <input type="number" name="old_price" class="form-control bg-dark text-white border-secondary">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">صورة المنتج</label>
+                                <input type="file" name="image" class="form-control bg-dark text-white border-secondary" accept="image/*" required>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">الوصف</label>
+                                <textarea name="description" class="form-control bg-dark text-white border-secondary" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">نوتة القمة</label>
+                                <input type="text" name="notes_top" class="form-control bg-dark text-white border-secondary">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">نوتة القلب</label>
+                                <input type="text" name="notes_heart" class="form-control bg-dark text-white border-secondary">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">نوتة القاعدة</label>
+                                <input type="text" name="notes_base" class="form-control bg-dark text-white border-secondary">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-gold">حفظ المنتج</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

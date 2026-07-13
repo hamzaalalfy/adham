@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المتجر | رُوَاء للعطور</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Placeholder for Navbar -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- Page Header -->
+    <section class="py-5" style="background: linear-gradient(to right, #000, #1a1a1a); margin-top: 76px;">
+        <div class="container text-center">
+            <h1 class="text-primary-gold mb-2">مجموعتنا الفاخرة</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb justify-content-center">
+                    <li class="breadcrumb-item"><a href="index.html" class="text-muted text-decoration-none">الرئيسية</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">المتجر</li>
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+    <!-- Shop Content -->
+    <section class="section-padding">
+        <div class="container">
+            <div class="row">
+                <!-- Sidebar Filters -->
+                <div class="col-lg-3 mb-4 mb-lg-0">
+                    <div class="glass-panel p-4 position-sticky" style="top: 100px;">
+                        <h4 class="mb-4 text-primary-gold">تصفية المنتجات</h4>
+                        
+                        <!-- Search -->
+                        <div class="mb-4">
+                            <input type="text" id="searchInput" class="form-control" placeholder="ابحث عن عطر...">
+                        </div>
+
+                        <!-- Categories -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">الفئات</h5>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input filter-radio" type="radio" name="category" id="cat-all" value="all" checked>
+                                <label class="form-check-label" for="cat-all">الكل</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input filter-radio" type="radio" name="category" id="cat-men" value="عطور رجالية">
+                                <label class="form-check-label" for="cat-men">عطور رجالية</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input filter-radio" type="radio" name="category" id="cat-women" value="عطور نسائية">
+                                <label class="form-check-label" for="cat-women">عطور نسائية</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input filter-radio" type="radio" name="category" id="cat-unisex" value="عطور للجنسين">
+                                <label class="form-check-label" for="cat-unisex">عطور للجنسين</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="col-lg-9">
+                    <div class="row" id="shop-container">
+                        <!-- Products will be injected here -->
+                    </div>
+                    <div id="no-results" class="text-center py-5 d-none">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-white">لم يتم العثور على منتجات مطابقة للبحث.</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Placeholder for Footer -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('productsLoaded', () => {
+            const container = document.getElementById('shop-container');
+            const searchInput = document.getElementById('searchInput');
+            const filterRadios = document.querySelectorAll('.filter-radio');
+            const noResults = document.getElementById('no-results');
+
+            function renderShop(data) {
+                if (data.length === 0) {
+                    container.innerHTML = '';
+                    noResults.classList.remove('d-none');
+                } else {
+                    noResults.classList.add('d-none');
+                    let html = '';
+                    data.forEach(product => {
+                        html += renderProductCard(product); // Function from products.js
+                        // Replace col-lg-3 from renderProductCard with col-lg-4 since sidebar takes space
+                        html = html.replace('col-lg-3', 'col-lg-4');
+                    });
+                    container.innerHTML = html;
+                }
+            }
+
+            function filterProducts() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedCat = document.querySelector('input[name="category"]:checked').value;
+
+                const filtered = products.filter(p => {
+                    const matchesSearch = p.name.toLowerCase().includes(searchTerm) || p.description.toLowerCase().includes(searchTerm);
+                    const matchesCat = selectedCat === 'all' || p.category === selectedCat;
+                    return matchesSearch && matchesCat;
+                });
+
+                renderShop(filtered);
+            }
+
+            // Init
+            renderShop(products);
+
+            // Listeners
+            searchInput.addEventListener('input', filterProducts);
+            filterRadios.forEach(radio => radio.addEventListener('change', filterProducts));
+        });
+    </script>
+</body>
+</html>

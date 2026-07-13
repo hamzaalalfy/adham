@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الطلب | رُوَاء للعطور</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Placeholder for Navbar -->
+    <div id="navbar-placeholder"></div>
+
+    <section class="py-5" style="margin-top: 76px;">
+        <div class="container">
+            <h2 class="text-primary-gold mb-4 text-center">إتمام الطلب</h2>
+            
+            <div class="row">
+                <div class="col-lg-7 mb-4">
+                    <div class="glass-panel p-4">
+                        <h4 class="text-white mb-4">بيانات الشحن</h4>
+                        <form id="checkout-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">الاسم الأول</label>
+                                    <input type="text" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-muted">الاسم الأخير</label>
+                                    <input type="text" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">رقم الهاتف</label>
+                                <input type="tel" class="form-control" required placeholder="01xxxxxxxxx">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">المحافظة</label>
+                                <select class="form-select" id="governorate-select" name="governorate" required>
+                                    <option value="" selected disabled>اختر المحافظة</option>
+                                    <option value="damietta">دمياط وضواحيها</option>
+                                    <option value="cairo">القاهرة</option>
+                                    <option value="giza">الجيزة</option>
+                                    <option value="alexandria">الإسكندرية</option>
+                                    <option value="other">محافظات أخرى</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">العنوان بالتفصيل</label>
+                                <textarea class="form-control" rows="3" required placeholder="اسم الشارع، رقم العمارة، رقم الشقة"></textarea>
+                            </div>
+                            
+                            <h4 class="text-white mt-5 mb-3">طريقة الدفع</h4>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="radio" name="paymentMethod" id="cod" value="cod" checked>
+                                <label class="form-check-label text-white" for="cod">
+                                    الدفع عند الاستلام
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn btn-gold w-100 mt-4">تأكيد الطلب</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="glass-panel p-4 sticky-top" style="top: 100px;">
+                        <h4 class="text-primary-gold mb-4">طلبك</h4>
+                        <div id="checkout-items">
+                            <!-- Items -->
+                        </div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between mb-3 text-white">
+                            <span>المجموع الفرعي:</span>
+                            <span id="checkout-subtotal">0 ج.م</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-white">
+                            <span>الشحن:</span>
+                            <span id="checkout-shipping">اختر المحافظة</span>
+                        </div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between mb-0 text-primary-gold fs-4 fw-bold">
+                            <span>الإجمالي:</span>
+                            <span id="checkout-total">0 ج.م</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-panel" style="background: rgba(10,10,10,0.95);">
+                <div class="modal-body text-center p-5">
+                    <i class="fas fa-check-circle fa-5x text-success mb-4"></i>
+                    <h2 class="text-primary-gold mb-3">تم تأكيد طلبك بنجاح!</h2>
+                    <p class="text-white mb-4">شكراً لتسوقك من رُوَاء. سنتواصل معك قريباً لتأكيد موعد التسليم.</p>
+                    <a href="index.html" class="btn btn-gold">العودة للرئيسية</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Placeholder for Footer -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (cart.length === 0) {
+                window.location.href = 'cart.html';
+                return;
+            }
+
+            const itemsContainer = document.getElementById('checkout-items');
+            let itemsHtml = '';
+            cart.forEach(item => {
+                itemsHtml += `
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="${item.image}" alt="${item.name}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 text-white">${item.name}</h6>
+                            <small class="text-muted">الكمية: ${item.quantity} | الحجم: ${item.size}</small>
+                        </div>
+                        <div class="text-white">${item.price * item.quantity} ج.م</div>
+                    </div>
+                `;
+            });
+            itemsContainer.innerHTML = itemsHtml;
+
+            const cartTotal = getCartTotal();
+            document.getElementById('checkout-subtotal').textContent = cartTotal + ' ج.م';
+            
+            const govSelect = document.getElementById('governorate-select');
+            const shippingCostEl = document.getElementById('checkout-shipping');
+            const totalEl = document.getElementById('checkout-total');
+            let shippingFee = 0;
+
+            function updateTotals() {
+                const gov = govSelect.value;
+                if (!gov) {
+                    shippingFee = 0;
+                    shippingCostEl.textContent = 'اختر المحافظة';
+                } else if (gov === 'damietta') {
+                    shippingFee = 50;
+                    shippingCostEl.textContent = '50 ج.م';
+                } else {
+                    shippingFee = 100;
+                    shippingCostEl.textContent = '100 ج.م';
+                }
+                totalEl.textContent = (cartTotal + shippingFee) + ' ج.م';
+            }
+
+            govSelect.addEventListener('change', updateTotals);
+            updateTotals();
+
+            document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = {
+                    firstName: e.target[0].value,
+                    lastName: e.target[1].value,
+                    phone: e.target[2].value,
+                    governorate: e.target[3].value,
+                    address: e.target[4].value,
+                    paymentMethod: document.querySelector('input[name="paymentMethod"]:checked').value,
+                    items: cart,
+                    total: cartTotal + shippingFee
+                };
+
+                try {
+                    const response = await fetch('/api/checkout', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if(response.ok) {
+                        // Clear cart
+                        cart = [];
+                        saveCart();
+                        
+                        // Show Success Modal
+                        const modal = new bootstrap.Modal(document.getElementById('successModal'));
+                        modal.show();
+                    }
+                } catch(err) {
+                    alert('حدث خطأ أثناء إتمام الطلب، يرجى المحاولة مرة أخرى.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

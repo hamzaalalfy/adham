@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رُوَاء | عطور الفخامة والأناقة</title>
+    <meta name="description" content="اكتشف مجموعة مختارة من أفخم العطور الرجالية والنسائية بأعلى جودة من رُوَاء.">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Placeholder for Navbar -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section" style="background-image: url('assets/images/hero_banner.jpg');">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content text-center text-md-start">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title text-primary-gold">عطرك... يعبر عن شخصيتك</h1>
+                    <p class="hero-subtitle">اكتشف مجموعة مختارة من أفخم العطور الرجالية والنسائية بأعلى جودة ومكونات فريدة تدوم طويلاً.</p>
+                    <a href="shop.html" class="btn btn-gold btn-lg me-3">تسوق الآن <i class="fas fa-shopping-bag ms-2"></i></a>
+                    <a href="#featured" class="btn btn-outline-gold btn-lg">اكتشف المزيد</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Categories/Features -->
+    <section class="section-padding" style="background-color: var(--color-bg-dark);">
+        <div class="container">
+            <div class="row g-4 text-center">
+                <div class="col-md-4">
+                    <div class="glass-panel p-4 h-100">
+                        <i class="fas fa-gem fa-3x text-primary-gold mb-3"></i>
+                        <h3 class="h4">جودة استثنائية</h3>
+                        <p class="text-muted">نستخدم أفضل المكونات والزيوت العطرية العالمية لضمان ثبات وفوحان لا مثيل له.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-panel p-4 h-100">
+                        <i class="fas fa-shipping-fast fa-3x text-primary-gold mb-3"></i>
+                        <h3 class="h4">توصيل سريع</h3>
+                        <p class="text-muted">نوفر خدمة شحن سريعة وآمنة لجميع محافظات مصر لتصلك عطورنا أينما كنت.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="glass-panel p-4 h-100">
+                        <i class="fas fa-gift fa-3x text-primary-gold mb-3"></i>
+                        <h3 class="h4">تغليف فاخر</h3>
+                        <p class="text-muted">تأتي عطورنا في تغليف أنيق وجذاب، مما يجعلها الهدية المثالية لمن تحب.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Sellers Section -->
+    <section id="featured" class="section-padding">
+        <div class="container">
+            <div class="section-title">
+                <h2>الأكثر مبيعاً</h2>
+            </div>
+            <div class="row" id="best-sellers-container">
+                <!-- Products will be dynamically injected here -->
+            </div>
+            <div class="text-center mt-5">
+                <a href="shop.html" class="btn btn-outline-gold">عرض كل العطور</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Placeholder for Footer -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('productsLoaded', () => {
+            const container = document.getElementById('best-sellers-container');
+            // Show only first 4 products on homepage
+            const bestSellers = products.slice(0, 4);
+            let html = '';
+            bestSellers.forEach(product => {
+                html += renderProductCard(product);
+            });
+            container.innerHTML = html;
+        });
+    </script>
+</body>
+</html>
